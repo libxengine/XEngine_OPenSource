@@ -107,7 +107,7 @@ bool CMSGNotify_SMS::MSGNotify_SMS_SendTencent(LPCXSTR lpszAPIUrl, LPCXSTR lpszS
 	}
 
 	__int64u m_nTime = time(NULL);
-	XCHAR tszTimeStr[32] = {};
+	XCHAR tszTimeStr[64] = {};
 	MSGNotify_SMS_UTCTime((time_t)m_nTime, tszTimeStr);
 	// ************* 拼接规范请求串 *************
 	LPCXSTR lpszHTTPMethod = "POST";

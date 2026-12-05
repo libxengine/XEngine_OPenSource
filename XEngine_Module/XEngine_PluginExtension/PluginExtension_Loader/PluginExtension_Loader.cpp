@@ -420,7 +420,7 @@ bool CPluginExtension_Loader::PluginExtension_Loader_Exec(LPCXSTR lpszMethodName
 	st_Locker.unlock_shared();
 	return true;
 }
-bool CPluginExtension_Loader::PluginExtension_Loader_Exec2(LPCXSTR lpszMethodName, XHANDLE*** ppphBuffer)
+bool CPluginExtension_Loader::PluginExtension_Loader_Exec2(LPCXSTR lpszMethodName, XHANDLE*** pppInhBuffer, XHANDLE*** pppOuthBuffer, int* pInt_ListCount)
 {
 	PluginExtension_IsErrorOccur = false;
 
@@ -441,7 +441,7 @@ bool CPluginExtension_Loader::PluginExtension_Loader_Exec2(LPCXSTR lpszMethodNam
 	}
 	if (0 == stl_MapIterator->second.nType)
 	{
-		if (!PluginExtension_LibCore_Exec2(stl_MapIterator->second.xhToken, ppphBuffer))
+		if (!PluginExtension_LibCore_Exec2(stl_MapIterator->second.xhToken, pppInhBuffer, pppOuthBuffer, pInt_ListCount))
 		{
 			st_Locker.unlock_shared();
 			return false;
@@ -449,7 +449,7 @@ bool CPluginExtension_Loader::PluginExtension_Loader_Exec2(LPCXSTR lpszMethodNam
 	}
 	else
 	{
-		if (!PluginExtension_LuaCore_Exec2(stl_MapIterator->second.xhToken, ppphBuffer))
+		if (!PluginExtension_LuaCore_Exec2(stl_MapIterator->second.xhToken, pppInhBuffer, pppOuthBuffer, pInt_ListCount))
 		{
 			st_Locker.unlock_shared();
 			return false;

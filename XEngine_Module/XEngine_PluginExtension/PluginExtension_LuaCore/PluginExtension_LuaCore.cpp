@@ -287,7 +287,7 @@ bool CPluginExtension_LuaCore::PluginExtension_LuaCore_Exec(XNETHANDLE xhModule,
 	st_csStl.unlock_shared();
 	return true;
 }
-bool CPluginExtension_LuaCore::PluginExtension_LuaCore_Exec2(XNETHANDLE xhModule, XHANDLE*** ppphBuffer)
+bool CPluginExtension_LuaCore::PluginExtension_LuaCore_Exec2(XNETHANDLE xhModule, XHANDLE*** pppInhBuffer, XHANDLE*** pppOuthBuffer, int* pInt_ListCount)
 {
 	PluginExtension_IsErrorOccur = false;
 
@@ -310,7 +310,7 @@ bool CPluginExtension_LuaCore::PluginExtension_LuaCore_Exec2(XNETHANDLE xhModule
 		st_csStl.unlock_shared();
 		return false;
 	}
-	lua_pushlightuserdata(stl_MapIterator->second.pSt_LuaState, *(void**)((*ppphBuffer)[0]));
+	lua_pushlightuserdata(stl_MapIterator->second.pSt_LuaState, *(void**)((*pppInhBuffer)[0]));
 
 	if (LUA_OK != lua_pcall(stl_MapIterator->second.pSt_LuaState, 1, 1, 0))
 	{
@@ -335,7 +335,33 @@ bool CPluginExtension_LuaCore::PluginExtension_LuaCore_Exec2(XNETHANDLE xhModule
 		return false;
 	}
 	lua_pop(stl_MapIterator->second.pSt_LuaState, 1);
+	//得到表
+	if (NULL != pInt_ListCount)
+	{
+		*pInt_ListCount = 0;
+		if (lua_istable(stl_MapIterator->second.pSt_LuaState, -1))
+		{
+			int nCount = (int)lua_objlen(stl_MapIterator->second.pSt_LuaState, -1);
+			*pInt_ListCount = nCount;
 
+			if (nCount > 0)
+			{
+				// 分配输出参数数组（调用方负责释放）
+				BaseLib_Memory_Malloc((XPPPMEM)pppOuthBuffer, nCount, XPATH_MAX);
+				for (int i = 0; i < nCount; i++)
+				{
+					lua_rawgeti(stl_MapIterator->second.pSt_LuaState, -1, i + 1);  // 取 table[i]
+					LPCXSTR lpszValueStr = lua_tostring(stl_MapIterator->second.pSt_LuaState, -1);
+					if (NULL != lpszValueStr)
+					{
+						_tcsxcpy((XCHAR*)(*pppOuthBuffer)[i], lpszValueStr);
+					}
+					lua_pop(stl_MapIterator->second.pSt_LuaState, 1);
+				}
+			}
+		}
+		lua_pop(stl_MapIterator->second.pSt_LuaState, 1); // pop outputTable
+	}
 #endif
 	st_csStl.unlock_shared();
 	return true;

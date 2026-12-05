@@ -191,7 +191,7 @@ bool CPluginExtension_LibCore::PluginExtension_LibCore_Exec(XNETHANDLE xhModule,
 
     return true;
 }
-bool CPluginExtension_LibCore::PluginExtension_LibCore_Exec2(XNETHANDLE xhModule, XHANDLE*** ppphBuffer)
+bool CPluginExtension_LibCore::PluginExtension_LibCore_Exec2(XNETHANDLE xhModule, XHANDLE*** pppInhBuffer, XHANDLE*** pppOuthBuffer, int* pInt_ListCount)
 {
 	PluginExtension_IsErrorOccur = false;
 
@@ -205,7 +205,7 @@ bool CPluginExtension_LibCore::PluginExtension_LibCore_Exec2(XNETHANDLE xhModule
 		st_csStl.unlock_shared();
 		return false;
 	}
-	if (!stl_MapIterator->second.fpCall_PluginCore_Call2(ppphBuffer))
+	if (!stl_MapIterator->second.fpCall_PluginCore_Call2(pppInhBuffer, pppOuthBuffer, pInt_ListCount))
 	{
 		PluginExtension_IsErrorOccur = true;
 		PluginExtension_dwErrorCode = stl_MapIterator->second.fpCall_PluginCore_GetLastError();

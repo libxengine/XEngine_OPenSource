@@ -37,9 +37,13 @@ extern "C" bool PluginExtension_LibCore_Init()
 {
 	return m_PluginLib.PluginExtension_LibCore_Init();
 }
-extern "C" bool PluginExtension_LibCore_Push(XNETHANDLE* pxhModule, LPCXSTR lpszPluginFile, XENGINE_PLUGINPARAM* pSt_PluginParameter)
+extern "C" bool PluginExtension_LibCore_Insert(XNETHANDLE* pxhModule, LPCXSTR lpszPluginFile, XENGINE_PLUGINPARAM* pSt_PluginParameter)
 {
-	return m_PluginLib.PluginExtension_LibCore_Push(pxhModule, lpszPluginFile, pSt_PluginParameter);
+	return m_PluginLib.PluginExtension_LibCore_Insert(pxhModule, lpszPluginFile, pSt_PluginParameter);
+}
+extern "C" bool PluginExtension_LibCore_Delete(XNETHANDLE xhModule)
+{
+	return m_PluginLib.PluginExtension_LibCore_Delete(xhModule);
 }
 extern "C" int PluginExtension_LibCore_RegisterType(XNETHANDLE xhModule)
 {
@@ -76,9 +80,13 @@ extern "C" bool PluginExtension_LuaCore_Init()
 {
 	return m_PluginLua.PluginExtension_LuaCore_Init();
 }
-extern "C" bool PluginExtension_LuaCore_Push(XNETHANDLE* pxhModule, LPCXSTR lpszPluginFile, XENGINE_PLUGINPARAM* pSt_PluginParameter)
+extern "C" bool PluginExtension_LuaCore_Insert(XNETHANDLE* pxhModule, LPCXSTR lpszPluginFile, XENGINE_PLUGINPARAM* pSt_PluginParameter)
 {
-	return m_PluginLua.PluginExtension_LuaCore_Push(pxhModule, lpszPluginFile, pSt_PluginParameter);
+	return m_PluginLua.PluginExtension_LuaCore_Insert(pxhModule, lpszPluginFile, pSt_PluginParameter);
+}
+extern "C" bool PluginExtension_LuaCore_Delete(XNETHANDLE xhModule)
+{
+	return m_PluginLua.PluginExtension_LuaCore_Delete(xhModule);
 }
 extern "C" int PluginExtension_LuaCore_RegisterType(XNETHANDLE xhModule)
 {

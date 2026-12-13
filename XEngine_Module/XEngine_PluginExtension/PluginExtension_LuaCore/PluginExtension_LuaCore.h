@@ -29,15 +29,14 @@ public:
 	~CPluginExtension_LuaCore();
 public:
 	bool PluginExtension_LuaCore_Init();
-	bool PluginExtension_LuaCore_Push(XNETHANDLE* pxhModule, LPCXSTR lpszPluginFile, XENGINE_PLUGINPARAM* pSt_PluginParameter = NULL);
+	bool PluginExtension_LuaCore_Insert(XNETHANDLE* pxhModule, LPCXSTR lpszPluginFile, XENGINE_PLUGINPARAM* pSt_PluginParameter = NULL);
+	bool PluginExtension_LuaCore_Delete(XNETHANDLE xhModule);
 	int PluginExtension_LuaCore_RegisterType(XNETHANDLE xhModule);
 	bool PluginExtension_LuaCore_Exec(XNETHANDLE xhModule, XCHAR* ptszMsgBuffer, int* pInt_MsgLen, LPCXSTR lpszMsgBufer = NULL, int nMsgLen = 0, XCHAR*** pppInputParameters = NULL, int nInputPCount = 0, XCHAR*** pppOutputParameters = NULL, int* pInt_OutputPCount = NULL);
 	bool PluginExtension_LuaCore_Exec2(XNETHANDLE xhModule, XHANDLE*** pppInhBuffer, XHANDLE*** pppOuthBuffer = NULL, int* pInt_ListCount = NULL);
 	bool PluginExtension_LuaCore_Exec3(XNETHANDLE xhModule, XHANDLE phBuffer, XHANDLE*** ppphBuffer = NULL, int* pInt_ListCount = NULL);
 	bool PluginExtension_LuaCore_Get(XNETHANDLE xhModule, XCHAR* ptszPluginName, XCHAR* ptszPluginVersion, XCHAR* ptszPluginAuthor, XCHAR* ptszPluginDesc);
 	bool PluginExtension_LuaCore_Destroy();
-protected:
-	bool PluginExtension_LuaCore_Add(XNETHANDLE xhNet, LPCXSTR lpszPluginFile, XENGINE_PLUGINPARAM* pSt_PluginParameter = NULL);
 private:
 	shared_mutex st_csStl;
 private:

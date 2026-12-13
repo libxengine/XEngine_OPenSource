@@ -44,7 +44,7 @@ bool CPluginExtension_LibCore::PluginExtension_LibCore_Init()
     return true;
 }
 /********************************************************************
-函数名称：PluginExtension_LibCore_Push
+函数名称：PluginExtension_LibCore_Insert
 函数功能：添加一个标准的插件到插件框架中
  参数.一：pxhModule
   In/Out：Out
@@ -66,21 +66,166 @@ bool CPluginExtension_LibCore::PluginExtension_LibCore_Init()
   意思：是否成功添加
 备注：
 *********************************************************************/
-bool CPluginExtension_LibCore::PluginExtension_LibCore_Push(XNETHANDLE* pxhModule, LPCXSTR lpszPluginFile, XENGINE_PLUGINPARAM* pSt_PluginParameter)
+bool CPluginExtension_LibCore::PluginExtension_LibCore_Insert(XNETHANDLE* pxhModule, LPCXSTR lpszPluginFile, XENGINE_PLUGINPARAM* pSt_PluginParameter)
 {
     PluginExtension_IsErrorOccur = false;
 
-    if (!BaseLib_Handle_Create(pxhModule))
+    PLUGINCORE_LIBFRAMEWORK st_FrameWork = {};
+    //打开一个模块
+#ifdef _MSC_BUILD
+    st_FrameWork.mhFile = LoadLibraryA(lpszPluginFile);
+#else
+    st_FrameWork.mhFile = dlopen(lpszPluginFile, RTLD_LAZY);
+#endif
+    if (NULL == st_FrameWork.mhFile)
     {
         PluginExtension_IsErrorOccur = true;
-        PluginExtension_dwErrorCode = BaseLib_GetLastError();
+        PluginExtension_dwErrorCode = ERROR_XENGINE_THIRDPART_PLUGIN_OPENDL;
         return false;
     }
-    if (!PluginExtension_LibCore_Add(*pxhModule, lpszPluginFile, pSt_PluginParameter))
+    //开始查找模块中的函数
+#ifdef _MSC_BUILD
+    st_FrameWork.fpCall_PluginCore_Init = (FPCall_PluginCore_Init)GetProcAddress(st_FrameWork.mhFile, "PluginCore_Init");
+#else
+    * (void**)(&st_FrameWork.fpCall_PluginCore_Init) = dlsym(st_FrameWork.mhFile, _X("PluginCore_Init"));
+#endif
+    if (NULL == st_FrameWork.fpCall_PluginCore_Init)
     {
+        XFreeModule(st_FrameWork.mhFile);
+        PluginExtension_IsErrorOccur = true;
+        PluginExtension_dwErrorCode = ERROR_XENGINE_THIRDPART_PLUGIN_FPINIT;
         return false;
     }
+#ifdef _MSC_BUILD
+    st_FrameWork.fpCall_PluginCore_UnInit = (FPCall_PluginCore_UnInit)GetProcAddress(st_FrameWork.mhFile, "PluginCore_UnInit");
+#else
+    * (void**)(&st_FrameWork.fpCall_PluginCore_UnInit) = dlsym(st_FrameWork.mhFile, _X("PluginCore_UnInit"));
+#endif
+    if (NULL == st_FrameWork.fpCall_PluginCore_UnInit)
+    {
+        XFreeModule(st_FrameWork.mhFile);
+        PluginExtension_IsErrorOccur = true;
+        PluginExtension_dwErrorCode = ERROR_XENGINE_THIRDPART_PLUGIN_FPUNINIT;
+        return false;
+    }
+#ifdef _MSC_BUILD
+    st_FrameWork.fpCall_PluginCore_RegisterType = (FPCall_PluginCore_RegisterType)GetProcAddress(st_FrameWork.mhFile, "PluginCore_RegisterType");
+#else
+    * (void**)(&st_FrameWork.fpCall_PluginCore_RegisterType) = dlsym(st_FrameWork.mhFile, _X("PluginCore_RegisterType"));
+#endif
+    if (NULL == st_FrameWork.fpCall_PluginCore_RegisterType)
+    {
+        XFreeModule(st_FrameWork.mhFile);
+        PluginExtension_IsErrorOccur = true;
+        PluginExtension_dwErrorCode = ERROR_XENGINE_THIRDPART_PLUGIN_FPREGISTER;
+        return false;
+    }
+    //call to convert
+#ifdef _MSC_BUILD
+    st_FrameWork.fpCall_PluginCore_Call = (FPCall_PluginCore_Call)GetProcAddress(st_FrameWork.mhFile, "PluginCore_Call");
+#else
+    * (void**)(&st_FrameWork.fpCall_PluginCore_Call) = dlsym(st_FrameWork.mhFile, _X("PluginCore_Call"));
+#endif
+    if (NULL != st_FrameWork.fpCall_PluginCore_Call)
+    {
+        st_FrameWork.nCallCount++;
+    }
+#ifdef _MSC_BUILD
+    st_FrameWork.fpCall_PluginCore_Call2 = (FPCall_PluginCore_Call2)GetProcAddress(st_FrameWork.mhFile, "PluginCore_Call2");
+#else
+    * (void**)(&st_FrameWork.fpCall_PluginCore_Call2) = dlsym(st_FrameWork.mhFile, _X("PluginCore_Call2"));
+#endif
+    if (NULL != st_FrameWork.fpCall_PluginCore_Call2)
+    {
+        st_FrameWork.nCallCount++;
+    }
+#ifdef _MSC_BUILD
+    st_FrameWork.fpCall_PluginCore_Call3 = (FPCall_PluginCore_Call3)GetProcAddress(st_FrameWork.mhFile, "PluginCore_Call3");
+#else
+    * (void**)(&st_FrameWork.fpCall_PluginCore_Call3) = dlsym(st_FrameWork.mhFile, _X("PluginCore_Call3"));
+#endif
+    if (NULL != st_FrameWork.fpCall_PluginCore_Call3)
+    {
+        st_FrameWork.nCallCount++;
+    }
+
+    if (0 == st_FrameWork.nCallCount)
+    {
+        XFreeModule(st_FrameWork.mhFile);
+        PluginExtension_IsErrorOccur = true;
+        PluginExtension_dwErrorCode = ERROR_XENGINE_THIRDPART_PLUGIN_FPCALL;
+        return false;
+    }
+
+#ifdef _MSC_BUILD
+    st_FrameWork.fpCall_PluginCore_GetLastError = (FPCall_PluginCore_GetLastError)GetProcAddress(st_FrameWork.mhFile, _X("PluginCore_GetLastError"));
+#else
+    * (void**)(&st_FrameWork.fpCall_PluginCore_GetLastError) = dlsym(st_FrameWork.mhFile, _X("PluginCore_GetLastError"));
+#endif
+    if (NULL == st_FrameWork.fpCall_PluginCore_GetLastError)
+    {
+        XFreeModule(st_FrameWork.mhFile);
+        PluginExtension_IsErrorOccur = true;
+        PluginExtension_dwErrorCode = ERROR_XENGINE_THIRDPART_PLUGIN_FPERROR;
+        return false;
+    }
+#ifdef _MSC_BUILD
+    st_FrameWork.fpCall_PluginCore_GetInfo = (FPCall_PluginCore_GetInfo)GetProcAddress(st_FrameWork.mhFile, _X("PluginCore_GetInfo"));
+#else
+    * (void**)(&st_FrameWork.fpCall_PluginCore_GetInfo) = dlsym(st_FrameWork.mhFile, _X("PluginCore_GetInfo"));
+#endif
+    if (NULL == st_FrameWork.fpCall_PluginCore_GetInfo)
+    {
+        XFreeModule(st_FrameWork.mhFile);
+        PluginExtension_IsErrorOccur = true;
+        PluginExtension_dwErrorCode = ERROR_XENGINE_THIRDPART_PLUGIN_FPERROR;
+        return false;
+    }
+    //初始化内部模块
+    if (!st_FrameWork.fpCall_PluginCore_Init(pSt_PluginParameter))
+    {
+        XFreeModule(st_FrameWork.mhFile);
+        PluginExtension_IsErrorOccur = true;
+        PluginExtension_dwErrorCode = ERROR_XENGINE_THIRDPART_PLUGIN_INIT;
+        return false;
+    }
+    //获得内部模块信息
+    st_FrameWork.fpCall_PluginCore_GetInfo(st_FrameWork.tszModuleName, st_FrameWork.tszModuleVer, st_FrameWork.tszModuleAuthor, st_FrameWork.tszModuleDesc);
+    _tcsxcpy(st_FrameWork.tszModuleFile, lpszPluginFile);
+
+    //添加模块属性到STL函数中
+    st_csStl.lock();
+    BaseLib_Handle_Create(pxhModule);
+    stl_MapFrameWork.insert(make_pair(*pxhModule, st_FrameWork));
+    st_csStl.unlock();
     return true;
+}
+/********************************************************************
+函数名称：PluginExtension_LibCore_Delete
+函数功能：移除一个插件模块
+ 参数.一：xhModule
+  In/Out：In
+  类型：句柄
+  可空：N
+  意思：输入模块句柄
+返回值
+  类型：逻辑型
+  意思：是否成功
+备注：
+*********************************************************************/
+bool CPluginExtension_LibCore::PluginExtension_LibCore_Delete(XNETHANDLE xhModule)
+{
+	PluginExtension_IsErrorOccur = false;
+
+    std::unique_lock<std::shared_mutex> stl_Locker(st_csStl);
+	unordered_map<XNETHANDLE, PLUGINCORE_LIBFRAMEWORK>::iterator stl_MapIterator = stl_MapFrameWork.find(xhModule);
+	if (stl_MapIterator != stl_MapFrameWork.end())
+	{
+        stl_MapIterator->second.fpCall_PluginCore_UnInit();
+        XFreeModule(stl_MapIterator->second.mhFile);
+        stl_MapFrameWork.erase(stl_MapIterator);
+	}
+	return true;
 }
 /********************************************************************
 函数名称：PluginExtension_LibCore_RegisterType
@@ -321,171 +466,6 @@ bool CPluginExtension_LibCore::PluginExtension_LibCore_Destroy()
 		XFreeModule(stl_MapIterator->second.mhFile);
     }
     stl_MapFrameWork.clear();
-    st_csStl.unlock();
-    return true;
-}
-//////////////////////////////////////////////////////////////////////////
-//                       保护函数
-//////////////////////////////////////////////////////////////////////////
-/********************************************************************
-函数名称：PluginExtension_LibCore_Add
-函数功能：添加一个指定模块到插件核心系统当中
- 参数.一：xhNet
-  In/Out：In
-  类型：模块句柄
-  可空：N
-  意思：输入一个新的模块句柄
- 参数.二：lpszPluginFile
-  In/Out：In
-  类型：常量字符指针
-  可空：N
-  意思：插件模块路径
- 参数.三：pSt_PluginParameter
-  In/Out：In
-  类型：数据结构指针
-  可空：Y
-  意思：输入插件初始化参数
-返回值
-  类型：逻辑型
-  意思：是否成功执行
-备注：
-*********************************************************************/
-bool CPluginExtension_LibCore::PluginExtension_LibCore_Add(XNETHANDLE xhNet, LPCXSTR lpszPluginFile, XENGINE_PLUGINPARAM* pSt_PluginParameter)
-{
-    PluginExtension_IsErrorOccur = false;
-
-    if (NULL == lpszPluginFile)
-    {
-        PluginExtension_IsErrorOccur = true;
-        PluginExtension_dwErrorCode = ERROR_XENGINE_THIRDPART_PLUGIN_PARAMENT;
-        return false;
-    }
-    PLUGINCORE_LIBFRAMEWORK st_FrameWork = {};
-    //打开一个模块
-#ifdef _MSC_BUILD
-    st_FrameWork.mhFile = LoadLibraryA(lpszPluginFile);
-#else
-    st_FrameWork.mhFile = dlopen(lpszPluginFile, RTLD_LAZY);
-#endif
-    if (NULL == st_FrameWork.mhFile)
-    {
-        PluginExtension_IsErrorOccur = true;
-        PluginExtension_dwErrorCode = ERROR_XENGINE_THIRDPART_PLUGIN_OPENDL;
-        return false;
-    }
-    //开始查找模块中的函数
-#ifdef _MSC_BUILD
-    st_FrameWork.fpCall_PluginCore_Init = (FPCall_PluginCore_Init)GetProcAddress(st_FrameWork.mhFile, "PluginCore_Init");
-#else
-    * (void**)(&st_FrameWork.fpCall_PluginCore_Init) = dlsym(st_FrameWork.mhFile, _X("PluginCore_Init"));
-#endif
-    if (NULL == st_FrameWork.fpCall_PluginCore_Init)
-    {
-        XFreeModule(st_FrameWork.mhFile);
-        PluginExtension_IsErrorOccur = true;
-        PluginExtension_dwErrorCode = ERROR_XENGINE_THIRDPART_PLUGIN_FPINIT;
-        return false;
-    }
-#ifdef _MSC_BUILD
-    st_FrameWork.fpCall_PluginCore_UnInit = (FPCall_PluginCore_UnInit)GetProcAddress(st_FrameWork.mhFile, "PluginCore_UnInit");
-#else
-    * (void**)(&st_FrameWork.fpCall_PluginCore_UnInit) = dlsym(st_FrameWork.mhFile, _X("PluginCore_UnInit"));
-#endif
-    if (NULL == st_FrameWork.fpCall_PluginCore_UnInit)
-    {
-        XFreeModule(st_FrameWork.mhFile);
-        PluginExtension_IsErrorOccur = true;
-        PluginExtension_dwErrorCode = ERROR_XENGINE_THIRDPART_PLUGIN_FPUNINIT;
-        return false;
-    }
-#ifdef _MSC_BUILD
-    st_FrameWork.fpCall_PluginCore_RegisterType = (FPCall_PluginCore_RegisterType)GetProcAddress(st_FrameWork.mhFile, "PluginCore_RegisterType");
-#else
-    * (void**)(&st_FrameWork.fpCall_PluginCore_RegisterType) = dlsym(st_FrameWork.mhFile, _X("PluginCore_RegisterType"));
-#endif
-    if (NULL == st_FrameWork.fpCall_PluginCore_RegisterType)
-    {
-        XFreeModule(st_FrameWork.mhFile);
-        PluginExtension_IsErrorOccur = true;
-        PluginExtension_dwErrorCode = ERROR_XENGINE_THIRDPART_PLUGIN_FPREGISTER;
-        return false;
-    }
-    //call to convert
-#ifdef _MSC_BUILD
-    st_FrameWork.fpCall_PluginCore_Call = (FPCall_PluginCore_Call)GetProcAddress(st_FrameWork.mhFile, "PluginCore_Call");
-#else
-    * (void**)(&st_FrameWork.fpCall_PluginCore_Call) = dlsym(st_FrameWork.mhFile, _X("PluginCore_Call"));
-#endif
-    if (NULL != st_FrameWork.fpCall_PluginCore_Call)
-    {
-        st_FrameWork.nCallCount++;
-    }
-#ifdef _MSC_BUILD
-    st_FrameWork.fpCall_PluginCore_Call2 = (FPCall_PluginCore_Call2)GetProcAddress(st_FrameWork.mhFile, "PluginCore_Call2");
-#else
-    * (void**)(&st_FrameWork.fpCall_PluginCore_Call2) = dlsym(st_FrameWork.mhFile, _X("PluginCore_Call2"));
-#endif
-    if (NULL != st_FrameWork.fpCall_PluginCore_Call2)
-    {
-        st_FrameWork.nCallCount++;
-    }
-#ifdef _MSC_BUILD
-    st_FrameWork.fpCall_PluginCore_Call3 = (FPCall_PluginCore_Call3)GetProcAddress(st_FrameWork.mhFile, "PluginCore_Call3");
-#else
-    * (void**)(&st_FrameWork.fpCall_PluginCore_Call3) = dlsym(st_FrameWork.mhFile, _X("PluginCore_Call3"));
-#endif
-    if (NULL != st_FrameWork.fpCall_PluginCore_Call3)
-    {
-        st_FrameWork.nCallCount++;
-    }
-
-    if (0 == st_FrameWork.nCallCount)
-    {
-        XFreeModule(st_FrameWork.mhFile);
-        PluginExtension_IsErrorOccur = true;
-        PluginExtension_dwErrorCode = ERROR_XENGINE_THIRDPART_PLUGIN_FPCALL;
-        return false;
-    }
-
-#ifdef _MSC_BUILD
-    st_FrameWork.fpCall_PluginCore_GetLastError = (FPCall_PluginCore_GetLastError)GetProcAddress(st_FrameWork.mhFile, _X("PluginCore_GetLastError"));
-#else
-    * (void**)(&st_FrameWork.fpCall_PluginCore_GetLastError) = dlsym(st_FrameWork.mhFile, _X("PluginCore_GetLastError"));
-#endif
-    if (NULL == st_FrameWork.fpCall_PluginCore_GetLastError)
-    {
-        XFreeModule(st_FrameWork.mhFile);
-        PluginExtension_IsErrorOccur = true;
-        PluginExtension_dwErrorCode = ERROR_XENGINE_THIRDPART_PLUGIN_FPERROR;
-        return false;
-    }
-#ifdef _MSC_BUILD
-	st_FrameWork.fpCall_PluginCore_GetInfo = (FPCall_PluginCore_GetInfo)GetProcAddress(st_FrameWork.mhFile, _X("PluginCore_GetInfo"));
-#else
-	* (void**)(&st_FrameWork.fpCall_PluginCore_GetInfo) = dlsym(st_FrameWork.mhFile, _X("PluginCore_GetInfo"));
-#endif
-	if (NULL == st_FrameWork.fpCall_PluginCore_GetInfo)
-	{
-		XFreeModule(st_FrameWork.mhFile);
-		PluginExtension_IsErrorOccur = true;
-		PluginExtension_dwErrorCode = ERROR_XENGINE_THIRDPART_PLUGIN_FPERROR;
-		return false;
-	}
-    //初始化内部模块
-    if (!st_FrameWork.fpCall_PluginCore_Init(pSt_PluginParameter))
-    {
-        XFreeModule(st_FrameWork.mhFile);
-        PluginExtension_IsErrorOccur = true;
-        PluginExtension_dwErrorCode = ERROR_XENGINE_THIRDPART_PLUGIN_INIT;
-        return false;
-    }
-	//获得内部模块信息
-    st_FrameWork.fpCall_PluginCore_GetInfo(st_FrameWork.tszModuleName, st_FrameWork.tszModuleVer, st_FrameWork.tszModuleAuthor, st_FrameWork.tszModuleDesc);
-    _tcsxcpy(st_FrameWork.tszModuleFile, lpszPluginFile);
-
-    //添加模块属性到STL函数中
-    st_csStl.lock();
-    stl_MapFrameWork.insert(make_pair(xhNet, st_FrameWork));
     st_csStl.unlock();
     return true;
 }

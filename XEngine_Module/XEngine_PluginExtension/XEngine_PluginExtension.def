@@ -4,7 +4,8 @@ EXPORTS
 	PluginExtension_GetLastError
 
 	PluginExtension_LibCore_Init
-	PluginExtension_LibCore_Push
+	PluginExtension_LibCore_Insert
+	PluginExtension_LibCore_Delete
 	PluginExtension_LibCore_RegisterType
 	PluginExtension_LibCore_Exec
 	PluginExtension_LibCore_Exec2
@@ -13,7 +14,8 @@ EXPORTS
 	PluginExtension_LibCore_Destroy
 
 	PluginExtension_LuaCore_Init
-	PluginExtension_LuaCore_Push
+	PluginExtension_LuaCore_Insert
+	PluginExtension_LuaCore_Delete
 	PluginExtension_LuaCore_RegisterType
 	PluginExtension_LuaCore_Exec
 	PluginExtension_LuaCore_Exec2

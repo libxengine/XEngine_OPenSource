@@ -32,7 +32,7 @@ bool CPluginExtension_LuaCore::PluginExtension_LuaCore_Init()
 	return true;
 }
 /********************************************************************
-函数名称：PluginExtension_LuaCore_Push
+函数名称：PluginExtension_LuaCore_Insert
 函数功能：添加一个标准的插件到插件框架中
  参数.一：pxhModule
   In/Out：Out
@@ -54,7 +54,7 @@ bool CPluginExtension_LuaCore::PluginExtension_LuaCore_Init()
   意思：是否成功添加
 备注：
 *********************************************************************/
-bool CPluginExtension_LuaCore::PluginExtension_LuaCore_Push(XNETHANDLE* pxhModule, LPCXSTR lpszPluginFile, XENGINE_PLUGINPARAM* pSt_PluginParameter)
+bool CPluginExtension_LuaCore::PluginExtension_LuaCore_Insert(XNETHANDLE* pxhModule, LPCXSTR lpszPluginFile, XENGINE_PLUGINPARAM* pSt_PluginParameter)
 {
 	PluginExtension_IsErrorOccur = false;
 
@@ -64,9 +64,125 @@ bool CPluginExtension_LuaCore::PluginExtension_LuaCore_Push(XNETHANDLE* pxhModul
 		PluginExtension_dwErrorCode = BaseLib_GetLastError();
 		return false;
 	}
-	if (!PluginExtension_LuaCore_Add(*pxhModule, lpszPluginFile, pSt_PluginParameter))
+#ifdef _XENGINE_BUILD_SWITCH_LUA
+	PLUGINCORE_LUAFRAMEWORK st_LuaCore = {};
+
+	st_LuaCore.pSt_LuaState = luaL_newstate();
+	_tcsxcpy(st_LuaCore.tszModuleFile, lpszPluginFile);
+
+	if (NULL == st_LuaCore.pSt_LuaState)
 	{
+		PluginExtension_IsErrorOccur = true;
+		PluginExtension_dwErrorCode = ERROR_XENGINE_THIRDPART_PLUGIN_MALLOC;
 		return false;
+	}
+	luaL_openlibs(st_LuaCore.pSt_LuaState);
+
+	if (LUA_OK != luaL_loadfile(st_LuaCore.pSt_LuaState, lpszPluginFile))
+	{
+		PluginExtension_IsErrorOccur = true;
+		PluginExtension_dwErrorCode = ERROR_XENGINE_THIRDPART_PLUGIN_OPENDL;
+		return false;
+	}
+	if (LUA_OK != lua_pcall(st_LuaCore.pSt_LuaState, 0, 0, 0))
+	{
+		PluginExtension_IsErrorOccur = true;
+		PluginExtension_dwErrorCode = ERROR_XENGINE_THIRDPART_PLUGIN_EXECTION;
+		return false;
+	}
+	//得到初始化函数
+	lua_getglobal(st_LuaCore.pSt_LuaState, "PluginCore_Init");
+	if (LUA_TFUNCTION != lua_type(st_LuaCore.pSt_LuaState, -1))
+	{
+		PluginExtension_IsErrorOccur = true;
+		PluginExtension_dwErrorCode = ERROR_XENGINE_THIRDPART_PLUGIN_FPINIT;
+		return false;
+	}
+	lua_newtable(st_LuaCore.pSt_LuaState);
+
+	lua_pushstring(st_LuaCore.pSt_LuaState, "APIVersion");
+	lua_pushstring(st_LuaCore.pSt_LuaState, pSt_PluginParameter->tszAPIVersion);
+	lua_settable(st_LuaCore.pSt_LuaState, -3);
+
+	lua_pushstring(st_LuaCore.pSt_LuaState, "XEngineVer");
+	lua_pushstring(st_LuaCore.pSt_LuaState, pSt_PluginParameter->tszXEngineVer);
+	lua_settable(st_LuaCore.pSt_LuaState, -3);
+
+	if (LUA_OK != lua_pcall(st_LuaCore.pSt_LuaState, 1, 1, 0))
+	{
+		PluginExtension_IsErrorOccur = true;
+		PluginExtension_dwErrorCode = ERROR_XENGINE_THIRDPART_PLUGIN_EXECTION;
+		return false;
+	}
+	if (!lua_toboolean(st_LuaCore.pSt_LuaState, -1))
+	{
+		PluginExtension_IsErrorOccur = true;
+		PluginExtension_dwErrorCode = ERROR_XENGINE_THIRDPART_PLUGIN_EXECTION;
+		return false;
+	}
+	lua_pop(st_LuaCore.pSt_LuaState, 1);
+	//得到信息函数
+	lua_getglobal(st_LuaCore.pSt_LuaState, "PluginCore_GetInfo");
+	if (LUA_TFUNCTION != lua_type(st_LuaCore.pSt_LuaState, -1))
+	{
+		PluginExtension_IsErrorOccur = true;
+		PluginExtension_dwErrorCode = ERROR_XENGINE_THIRDPART_PLUGIN_FPINIT;
+		return false;
+	}
+	if (LUA_OK != lua_pcall(st_LuaCore.pSt_LuaState, 0, 4, 0))
+	{
+		PluginExtension_IsErrorOccur = true;
+		PluginExtension_dwErrorCode = ERROR_XENGINE_THIRDPART_PLUGIN_EXECTION;
+		return false;
+	}
+	if (!lua_toboolean(st_LuaCore.pSt_LuaState, -1))
+	{
+		PluginExtension_IsErrorOccur = true;
+		PluginExtension_dwErrorCode = ERROR_XENGINE_THIRDPART_PLUGIN_EXECTION;
+		return false;
+	}
+	// Lua 栈从右到左是逆序压栈的，所以要从 -4 开始取
+	_tcsxcpy(st_LuaCore.tszModuleName, lua_tostring(st_LuaCore.pSt_LuaState, -4));
+	_tcsxcpy(st_LuaCore.tszModuleVer, lua_tostring(st_LuaCore.pSt_LuaState, -3));
+	_tcsxcpy(st_LuaCore.tszModuleAuthor, lua_tostring(st_LuaCore.pSt_LuaState, -2));
+	_tcsxcpy(st_LuaCore.tszModuleDesc, lua_tostring(st_LuaCore.pSt_LuaState, -1));
+	lua_pop(st_LuaCore.pSt_LuaState, 4);
+
+	st_csStl.lock();
+	stl_MapFrameWork.insert(make_pair(xhNet, st_LuaCore));
+	st_csStl.unlock();
+#endif
+	return true;
+}
+/********************************************************************
+函数名称：PluginExtension_LuaCore_Delete
+函数功能：移除一个插件模块
+ 参数.一：xhModule
+  In/Out：In
+  类型：句柄
+  可空：N
+  意思：输入模块句柄
+返回值
+  类型：逻辑型
+  意思：是否成功
+备注：
+*********************************************************************/
+bool CPluginExtension_LuaCore::PluginExtension_LuaCore_Delete(XNETHANDLE xhModule)
+{
+	PluginExtension_IsErrorOccur = false;
+
+	std::unique_lock<std::shared_mutex> stl_Locker(st_csStl);
+	unordered_map<XNETHANDLE, PLUGINCORE_LUAFRAMEWORK>::iterator stl_MapIterator = stl_MapFrameWork.find(xhModule);
+	if (stl_MapIterator != stl_MapFrameWork.end())
+	{
+#ifdef _XENGINE_BUILD_SWITCH_LUA
+		lua_getglobal(stl_MapIterator->second.pSt_LuaState, "PluginCore_UnInit");
+		lua_pcall(stl_MapIterator->second.pSt_LuaState, 0, 0, 0);
+
+		lua_close(stl_MapIterator->second.pSt_LuaState);
+
+		stl_MapFrameWork.erase(stl_MapIterator);
+#endif
 	}
 	return true;
 }
@@ -525,132 +641,6 @@ bool CPluginExtension_LuaCore::PluginExtension_LuaCore_Destroy()
 		lua_close(stl_MapIterator->second.pSt_LuaState);
 	}
 	stl_MapFrameWork.clear();
-	st_csStl.unlock();
-#endif
-	return true;
-}
-//////////////////////////////////////////////////////////////////////////
-//                       保护函数
-//////////////////////////////////////////////////////////////////////////
-/********************************************************************
-函数名称：PluginExtension_LuaCore_Add
-函数功能：添加一个指定模块到插件核心系统当中
- 参数.一：xhNet
-  In/Out：In
-  类型：模块句柄
-  可空：N
-  意思：输入一个新的模块句柄
- 参数.二：lpszPluginFile
-  In/Out：In
-  类型：常量字符指针
-  可空：N
-  意思：插件模块路径
- 参数.三：pSt_PluginParameter
-  In/Out：In
-  类型：数据结构指针
-  可空：Y
-  意思：输入插件初始化参数
-返回值
-  类型：逻辑型
-  意思：是否成功执行
-备注：
-*********************************************************************/
-bool CPluginExtension_LuaCore::PluginExtension_LuaCore_Add(XNETHANDLE xhNet, LPCXSTR lpszPluginFile, XENGINE_PLUGINPARAM* pSt_PluginParameter /* = NULL */)
-{
-	PluginExtension_IsErrorOccur = false;
-
-	if (NULL == lpszPluginFile)
-	{
-		PluginExtension_IsErrorOccur = true;
-		PluginExtension_dwErrorCode = ERROR_XENGINE_THIRDPART_PLUGIN_PARAMENT;
-		return false;
-	}
-#ifdef _XENGINE_BUILD_SWITCH_LUA
-	PLUGINCORE_LUAFRAMEWORK st_LuaCore = {};
-
-	st_LuaCore.pSt_LuaState = luaL_newstate();
-	_tcsxcpy(st_LuaCore.tszModuleFile, lpszPluginFile);
-
-	if (NULL == st_LuaCore.pSt_LuaState)
-	{
-		PluginExtension_IsErrorOccur = true;
-		PluginExtension_dwErrorCode = ERROR_XENGINE_THIRDPART_PLUGIN_MALLOC;
-		return false;
-	}
-	luaL_openlibs(st_LuaCore.pSt_LuaState);
-
-	if (LUA_OK != luaL_loadfile(st_LuaCore.pSt_LuaState, lpszPluginFile))
-	{
-		PluginExtension_IsErrorOccur = true;
-		PluginExtension_dwErrorCode = ERROR_XENGINE_THIRDPART_PLUGIN_OPENDL;
-		return false;
-	}
-	if (LUA_OK != lua_pcall(st_LuaCore.pSt_LuaState, 0, 0, 0))
-	{
-		PluginExtension_IsErrorOccur = true;
-		PluginExtension_dwErrorCode = ERROR_XENGINE_THIRDPART_PLUGIN_EXECTION;
-		return false;
-	}
-	//得到初始化函数
-	lua_getglobal(st_LuaCore.pSt_LuaState, "PluginCore_Init");
-	if (LUA_TFUNCTION != lua_type(st_LuaCore.pSt_LuaState, -1))
-	{
-		PluginExtension_IsErrorOccur = true;
-		PluginExtension_dwErrorCode = ERROR_XENGINE_THIRDPART_PLUGIN_FPINIT;
-		return false;
-	}
-	lua_newtable(st_LuaCore.pSt_LuaState);
-
-	lua_pushstring(st_LuaCore.pSt_LuaState, "APIVersion");
-	lua_pushstring(st_LuaCore.pSt_LuaState, pSt_PluginParameter->tszAPIVersion);
-	lua_settable(st_LuaCore.pSt_LuaState, -3);
-
-	lua_pushstring(st_LuaCore.pSt_LuaState, "XEngineVer");
-	lua_pushstring(st_LuaCore.pSt_LuaState, pSt_PluginParameter->tszXEngineVer);
-	lua_settable(st_LuaCore.pSt_LuaState, -3);
-
-	if (LUA_OK != lua_pcall(st_LuaCore.pSt_LuaState, 1, 1, 0))
-	{
-		PluginExtension_IsErrorOccur = true;
-		PluginExtension_dwErrorCode = ERROR_XENGINE_THIRDPART_PLUGIN_EXECTION;
-		return false;
-	}
-	if (!lua_toboolean(st_LuaCore.pSt_LuaState, -1))
-	{
-		PluginExtension_IsErrorOccur = true;
-		PluginExtension_dwErrorCode = ERROR_XENGINE_THIRDPART_PLUGIN_EXECTION;
-		return false;
-	}
-	lua_pop(st_LuaCore.pSt_LuaState, 1);
-	//得到信息函数
-	lua_getglobal(st_LuaCore.pSt_LuaState, "PluginCore_GetInfo");
-	if (LUA_TFUNCTION != lua_type(st_LuaCore.pSt_LuaState, -1))
-	{
-		PluginExtension_IsErrorOccur = true;
-		PluginExtension_dwErrorCode = ERROR_XENGINE_THIRDPART_PLUGIN_FPINIT;
-		return false;
-	}
-	if (LUA_OK != lua_pcall(st_LuaCore.pSt_LuaState, 0, 4, 0))
-	{
-		PluginExtension_IsErrorOccur = true;
-		PluginExtension_dwErrorCode = ERROR_XENGINE_THIRDPART_PLUGIN_EXECTION;
-		return false;
-	}
-	if (!lua_toboolean(st_LuaCore.pSt_LuaState, -1))
-	{
-		PluginExtension_IsErrorOccur = true;
-		PluginExtension_dwErrorCode = ERROR_XENGINE_THIRDPART_PLUGIN_EXECTION;
-		return false;
-	}
-	// Lua 栈从右到左是逆序压栈的，所以要从 -4 开始取
-	_tcsxcpy(st_LuaCore.tszModuleName, lua_tostring(st_LuaCore.pSt_LuaState, -4));
-	_tcsxcpy(st_LuaCore.tszModuleVer, lua_tostring(st_LuaCore.pSt_LuaState, -3));
-	_tcsxcpy(st_LuaCore.tszModuleAuthor, lua_tostring(st_LuaCore.pSt_LuaState, -2));
-	_tcsxcpy(st_LuaCore.tszModuleDesc, lua_tostring(st_LuaCore.pSt_LuaState, -1));
-	lua_pop(st_LuaCore.pSt_LuaState, 4);
-
-	st_csStl.lock();
-	stl_MapFrameWork.insert(make_pair(xhNet, st_LuaCore));
 	st_csStl.unlock();
 #endif
 	return true;

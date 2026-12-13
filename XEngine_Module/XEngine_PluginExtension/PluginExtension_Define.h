@@ -35,7 +35,7 @@ extern "C" XLONG PluginExtension_GetLastError(int* pInt_SysError = NULL);
 *********************************************************************/
 extern "C" bool PluginExtension_LibCore_Init();
 /********************************************************************
-函数名称：PluginExtension_LibCore_Push
+函数名称：PluginExtension_LibCore_Insert
 函数功能：添加一个标准的插件到插件框架中
  参数.一：pxhModule
   In/Out：Out
@@ -57,7 +57,21 @@ extern "C" bool PluginExtension_LibCore_Init();
   意思：是否成功添加
 备注：
 *********************************************************************/
-extern "C" bool PluginExtension_LibCore_Push(XNETHANDLE * pxhNet, LPCXSTR lpszPluginFile, XENGINE_PLUGINPARAM* pSt_PluginParameter = NULL);
+extern "C" bool PluginExtension_LibCore_Insert(XNETHANDLE * pxhNet, LPCXSTR lpszPluginFile, XENGINE_PLUGINPARAM* pSt_PluginParameter = NULL);
+/********************************************************************
+函数名称：PluginExtension_LibCore_Delete
+函数功能：移除一个插件模块
+ 参数.一：xhModule
+  In/Out：In
+  类型：句柄
+  可空：N
+  意思：输入模块句柄
+返回值
+  类型：逻辑型
+  意思：是否成功
+备注：
+*********************************************************************/
+extern "C" bool PluginExtension_LibCore_Delete(XNETHANDLE xhModule);
 /********************************************************************
 函数名称：PluginExtension_LibCore_RegisterType
 函数功能：注册类型
@@ -184,7 +198,7 @@ extern "C" bool PluginExtension_LibCore_Destroy();
 *********************************************************************/
 extern "C" bool PluginExtension_LuaCore_Init();
 /********************************************************************
-函数名称：PluginExtension_LuaCore_Push
+函数名称：PluginExtension_LuaCore_Insert
 函数功能：添加一个标准的插件到插件框架中
  参数.一：pxhModule
   In/Out：Out
@@ -206,7 +220,21 @@ extern "C" bool PluginExtension_LuaCore_Init();
   意思：是否成功添加
 备注：
 *********************************************************************/
-extern "C" bool PluginExtension_LuaCore_Push(XNETHANDLE* pxhModule, LPCXSTR lpszPluginFile, XENGINE_PLUGINPARAM* pSt_PluginParameter = NULL);
+extern "C" bool PluginExtension_LuaCore_Insert(XNETHANDLE* pxhModule, LPCXSTR lpszPluginFile, XENGINE_PLUGINPARAM* pSt_PluginParameter = NULL);
+/********************************************************************
+函数名称：PluginExtension_LuaCore_Delete
+函数功能：移除一个插件模块
+ 参数.一：xhModule
+  In/Out：In
+  类型：句柄
+  可空：N
+  意思：输入模块句柄
+返回值
+  类型：逻辑型
+  意思：是否成功
+备注：
+*********************************************************************/
+extern "C" bool PluginExtension_LuaCore_Delete(XNETHANDLE xhModule);
 /********************************************************************
 函数名称：PluginExtension_LuaCore_RegisterType
 函数功能：获取注册插件类型

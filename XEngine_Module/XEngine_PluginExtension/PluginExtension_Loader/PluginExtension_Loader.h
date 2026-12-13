@@ -30,6 +30,7 @@ public:
 public:
 	bool PluginExtension_Loader_Init();
 	bool PluginExtension_Loader_Insert(LPCXSTR lpszModuleName, int nType, XENGINE_PLUGINPARAM* pSt_PluginParameter = NULL);
+	bool PluginExtension_Loader_Delete(LPCXSTR lpszModuleName, int nType);
 	bool PluginExtension_Loader_Find(LPCXSTR lpszMethodName, int* pInt_Type);
 	int PluginExtension_Loader_RegisterType(LPCXSTR lpszMethodName);
 	bool PluginExtension_Loader_Get(LPCXSTR lpszMethodName, XCHAR* ptszPluginName = NULL, XCHAR* ptszPluginVersion = NULL, XCHAR* ptszPluginAuthor = NULL, XCHAR* ptszPluginDesc = NULL);

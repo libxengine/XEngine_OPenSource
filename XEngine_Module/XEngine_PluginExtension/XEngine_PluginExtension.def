@@ -25,6 +25,7 @@ EXPORTS
 
 	PluginExtension_Loader_Init
 	PluginExtension_Loader_Insert
+	PluginExtension_Loader_Delete
 	PluginExtension_Loader_Find
 	PluginExtension_Loader_RegisterType
 	PluginExtension_Loader_Get

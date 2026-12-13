@@ -385,6 +385,25 @@ extern "C" bool PluginExtension_Loader_Init();
 *********************************************************************/
 extern "C" bool PluginExtension_Loader_Insert(LPCXSTR lpszModuleName, int nType, XENGINE_PLUGINPARAM* pSt_PluginParameter = NULL);
 /********************************************************************
+函数名称：PluginExtension_Loader_Delete
+函数功能：卸载删除一个插件从管理器中
+ 参数.一：lpszModuleName
+  In/Out：In
+  类型：常量字符指针
+  可空：N
+  意思：插件路径
+ 参数.二：nType
+  In/Out：In
+  类型：整数型
+  可空：N
+  意思：0为lib,1为lua
+返回值
+  类型：逻辑型
+  意思：是否成功
+备注：
+*********************************************************************/
+extern "C" bool PluginExtension_Loader_Delete(LPCXSTR lpszModuleName, int nType);
+/********************************************************************
 函数名称：PluginExtension_Loader_Find
 函数功能：查找方法是否注册
  参数.一：lpszMethodName

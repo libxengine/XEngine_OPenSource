@@ -100,9 +100,60 @@ bool CPluginExtension_Loader::PluginExtension_Loader_Insert(LPCXSTR lpszModuleNa
 		}
 		PluginExtension_LuaCore_Get(st_PluginLoader.xhToken, st_PluginLoader.tszModuleName, st_PluginLoader.tszModuleVer, st_PluginLoader.tszModuleAuthor, st_PluginLoader.tszModuleDesc);
 	}
-	
-	
     return true;
+}
+/********************************************************************
+函数名称：PluginExtension_Loader_Delete
+函数功能：卸载删除一个插件从管理器中
+ 参数.一：lpszModuleName
+  In/Out：In
+  类型：常量字符指针
+  可空：N
+  意思：插件路径
+ 参数.二：nType
+  In/Out：In
+  类型：整数型
+  可空：N
+  意思：0为lib,1为lua
+返回值
+  类型：逻辑型
+  意思：是否成功
+备注：
+*********************************************************************/
+bool CPluginExtension_Loader::PluginExtension_Loader_Delete(LPCXSTR lpszModuleName, int nType)
+{
+	PluginExtension_IsErrorOccur = false;
+
+	if (NULL == lpszModuleName)
+	{
+		PluginExtension_IsErrorOccur = true;
+		PluginExtension_dwErrorCode = ERROR_XENGINE_THIRDPART_PLUGIN_PARAMENT;
+		return false;
+	}
+	std::unique_lock<std::shared_mutex> st_Lock(st_Locker);
+	unordered_map<string, PLUGINCORE_LOADER>::iterator stl_MapIterator = stl_MapLoader.find(lpszModuleName);
+	if (stl_MapIterator == stl_MapLoader.end())
+	{
+		PluginExtension_IsErrorOccur = true;
+		PluginExtension_dwErrorCode = ERROR_XENGINE_THIRDPART_PLUGIN_NOTFOUND;
+		return false;
+	}
+	if (0 == stl_MapIterator->second.nType)
+	{
+		if (!PluginExtension_LibCore_Delete(stl_MapIterator->second.xhToken))
+		{
+			return false;
+		}
+	}
+	else
+	{
+		if (!PluginExtension_LuaCore_Delete(stl_MapIterator->second.xhToken))
+		{
+			return false;
+		}
+	}
+	stl_MapLoader.erase(stl_MapIterator);
+	return true;
 }
 /********************************************************************
 函数名称：PluginExtension_Loader_Find

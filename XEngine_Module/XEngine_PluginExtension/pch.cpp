@@ -119,6 +119,10 @@ extern "C" bool PluginExtension_Loader_Insert(LPCXSTR lpszModuleName, int nType,
 {
 	return m_PluginLoader.PluginExtension_Loader_Insert(lpszModuleName, nType, pSt_PluginParameter);
 }
+extern "C" bool PluginExtension_Loader_Delete(LPCXSTR lpszModuleName, int nType)
+{
+	return m_PluginLoader.PluginExtension_Loader_Delete(lpszModuleName, nType);
+}
 extern "C" bool PluginExtension_Loader_Find(LPCXSTR lpszMethodName, int* pInt_Type)
 {
 	return m_PluginLoader.PluginExtension_Loader_Find(lpszMethodName, pInt_Type);

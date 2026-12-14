@@ -58,12 +58,6 @@ bool CPluginExtension_LuaCore::PluginExtension_LuaCore_Insert(XNETHANDLE* pxhMod
 {
 	PluginExtension_IsErrorOccur = false;
 
-	if (!BaseLib_Handle_Create(pxhModule))
-	{
-		PluginExtension_IsErrorOccur = true;
-		PluginExtension_dwErrorCode = BaseLib_GetLastError();
-		return false;
-	}
 #ifdef _XENGINE_BUILD_SWITCH_LUA
 	PLUGINCORE_LUAFRAMEWORK st_LuaCore = {};
 
@@ -149,7 +143,8 @@ bool CPluginExtension_LuaCore::PluginExtension_LuaCore_Insert(XNETHANDLE* pxhMod
 	lua_pop(st_LuaCore.pSt_LuaState, 4);
 
 	st_csStl.lock();
-	stl_MapFrameWork.insert(make_pair(xhNet, st_LuaCore));
+	BaseLib_Handle_Create(pxhModule)
+	stl_MapFrameWork.insert(make_pair(*pxhModule, st_LuaCore));
 	st_csStl.unlock();
 #endif
 	return true;

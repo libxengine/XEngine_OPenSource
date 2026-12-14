@@ -143,7 +143,7 @@ bool CPluginExtension_LuaCore::PluginExtension_LuaCore_Insert(XNETHANDLE* pxhMod
 	lua_pop(st_LuaCore.pSt_LuaState, 4);
 
 	st_csStl.lock();
-	BaseLib_Handle_Create(pxhModule)
+	BaseLib_Handle_Create(pxhModule);
 	stl_MapFrameWork.insert(make_pair(*pxhModule, st_LuaCore));
 	st_csStl.unlock();
 #endif

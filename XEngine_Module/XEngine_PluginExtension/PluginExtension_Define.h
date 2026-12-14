@@ -150,22 +150,27 @@ extern "C" bool PluginExtension_LibCore_Exec3(XNETHANDLE xhModule, XHANDLE phBuf
   类型：句柄
   可空：N
   意思：要操作的模块句柄
- 参数.二：ptszPluginName
+ 参数.二：ptszPluginFile
+  In/Out：Out
+  类型：字符指针
+  可空：N
+  意思：模块文件路径
+ 参数.三：ptszPluginName
   In/Out：Out
   类型：字符指针
   可空：N
   意思：处理名称
- 参数.三：ptszPluginVersion
+ 参数.四：ptszPluginVersion
   In/Out：Out
   类型：字符指针
   可空：N
   意思：版本号.使用x.x.x.x 格式
- 参数.四：ptszPluginAuthor
+ 参数.五：ptszPluginAuthor
   In/Out：Out
   类型：字符指针
   可空：N
   意思：作者
- 参数.五：ptszPluginDesc
+ 参数.六：ptszPluginDesc
   In/Out：Out
   类型：字符指针
   可空：N
@@ -175,7 +180,7 @@ extern "C" bool PluginExtension_LibCore_Exec3(XNETHANDLE xhModule, XHANDLE phBuf
   意思：是否成功
 备注：
 *********************************************************************/
-extern "C" bool PluginExtension_LibCore_Get(XNETHANDLE xhModule, XCHAR* ptszPluginName, XCHAR* ptszPluginVersion, XCHAR* ptszPluginAuthor, XCHAR* ptszPluginDesc);
+extern "C" bool PluginExtension_LibCore_Get(XNETHANDLE xhModule, XCHAR* ptszPluginFile = NULL, XCHAR* ptszPluginName = NULL, XCHAR* ptszPluginVersion = NULL, XCHAR* ptszPluginAuthor = NULL, XCHAR* ptszPluginDesc = NULL);
 /********************************************************************
 函数名称：PluginExtension_LibCore_Destroy
 函数功能：销毁插件核心并且清理资源
@@ -313,22 +318,27 @@ extern "C" bool PluginExtension_LuaCore_Exec3(XNETHANDLE xhModule, XHANDLE phBuf
   类型：句柄
   可空：N
   意思：要操作的模块句柄
- 参数.二：ptszPluginName
+ 参数.二：ptszPluginFile
+  In/Out：Out
+  类型：字符指针
+  可空：N
+  意思：文件名称
+ 参数.三：ptszPluginName
   In/Out：Out
   类型：字符指针
   可空：N
   意思：处理名称
- 参数.三：ptszPluginVersion
+ 参数.四：ptszPluginVersion
   In/Out：Out
   类型：字符指针
   可空：N
   意思：版本号.使用x.x.x.x 格式
- 参数.四：ptszPluginAuthor
+ 参数.五：ptszPluginAuthor
   In/Out：Out
   类型：字符指针
   可空：N
   意思：作者
- 参数.五：ptszPluginDesc
+ 参数.六：ptszPluginDesc
   In/Out：Out
   类型：字符指针
   可空：N
@@ -338,7 +348,7 @@ extern "C" bool PluginExtension_LuaCore_Exec3(XNETHANDLE xhModule, XHANDLE phBuf
   意思：是否成功
 备注：
 *********************************************************************/
-extern "C" bool PluginExtension_LuaCore_Get(XNETHANDLE xhModule, XCHAR* ptszPluginName, XCHAR* ptszPluginVersion, XCHAR* ptszPluginAuthor, XCHAR* ptszPluginDesc);
+extern "C" bool PluginExtension_LuaCore_Get(XNETHANDLE xhModule, XCHAR* ptszPluginFile, XCHAR* ptszPluginName, XCHAR* ptszPluginVersion, XCHAR* ptszPluginAuthor, XCHAR* ptszPluginDesc);
 /********************************************************************
 函数名称：PluginExtension_LuaCore_Destroy
 函数功能：销毁插件核心并且清理资源
@@ -423,6 +433,25 @@ extern "C" bool PluginExtension_Loader_Delete(LPCXSTR lpszModuleName, int nType)
 *********************************************************************/
 extern "C" bool PluginExtension_Loader_Find(LPCXSTR lpszMethodName, int* pInt_Type);
 /********************************************************************
+函数名称：PluginExtension_Loader_List
+函数功能：获取插件列表
+ 参数.一：pppszListStr
+  In/Out：Out
+  类型：三级指针
+  可空：N
+  意思：输出插件列表
+ 参数.二：pInt_ListCount
+  In/Out：Out
+  类型：整数型指针
+  可空：N
+  意思：输出列表个数
+返回值
+  类型：逻辑型
+  意思：是否成功
+备注：
+*********************************************************************/
+extern "C" bool PluginExtension_Loader_List(XCHAR*** pppszListStr, int* pInt_ListCount);
+/********************************************************************
 函数名称：PluginExtension_Loader_RegisterType
 函数功能：获取注册插件类型
  参数.一：lpszMethodName
@@ -444,22 +473,27 @@ extern "C" int PluginExtension_Loader_RegisterType(LPCXSTR lpszMethodName);
   类型：常量字符指针
   可空：N
   意思：要操作的模块句柄
- 参数.二：ptszPluginName
+ 参数.二：ptszPluginFile
+  In/Out：Out
+  类型：字符指针
+  可空：N
+  意思：模块文件路径
+ 参数.三：ptszPluginName
   In/Out：Out
   类型：字符指针
   可空：N
   意思：处理名称
- 参数.三：ptszPluginVersion
+ 参数.四：ptszPluginVersion
   In/Out：Out
   类型：字符指针
   可空：N
   意思：版本号.使用x.x.x.x 格式
- 参数.四：ptszPluginAuthor
+ 参数.五：ptszPluginAuthor
   In/Out：Out
   类型：字符指针
   可空：N
   意思：作者
- 参数.五：ptszPluginDesc
+ 参数.六：ptszPluginDesc
   In/Out：Out
   类型：字符指针
   可空：N
@@ -469,7 +503,7 @@ extern "C" int PluginExtension_Loader_RegisterType(LPCXSTR lpszMethodName);
   意思：是否成功
 备注：
 *********************************************************************/
-extern "C" bool PluginExtension_Loader_Get(LPCXSTR lpszMethodName, XCHAR* ptszPluginName = NULL, XCHAR* ptszPluginVersion = NULL, XCHAR* ptszPluginAuthor = NULL, XCHAR* ptszPluginDesc = NULL);
+extern "C" bool PluginExtension_Loader_Get(LPCXSTR lpszMethodName, XCHAR* ptszPluginFile = NULL, XCHAR* ptszPluginName = NULL, XCHAR* ptszPluginVersion = NULL, XCHAR* ptszPluginAuthor = NULL, XCHAR* ptszPluginDesc = NULL);
 /********************************************************************
 函数名称：PluginExtension_Loader_GetForModule
 函数功能：通过模块名称获取模块信息
@@ -478,22 +512,27 @@ extern "C" bool PluginExtension_Loader_Get(LPCXSTR lpszMethodName, XCHAR* ptszPl
   类型：常量字符指针
   可空：N
   意思：要操作的模块名称
- 参数.二：ptszPluginName
+ 参数.二：ptszPluginFile
+  In/Out：Out
+  类型：字符指针
+  可空：N
+  意思：模块文件路径
+ 参数.三：ptszPluginName
   In/Out：Out
   类型：字符指针
   可空：N
   意思：处理名称
- 参数.三：ptszPluginVersion
+ 参数.四：ptszPluginVersion
   In/Out：Out
   类型：字符指针
   可空：N
   意思：版本号.使用x.x.x.x 格式
- 参数.四：ptszPluginAuthor
+ 参数.五：ptszPluginAuthor
   In/Out：Out
   类型：字符指针
   可空：N
   意思：作者
- 参数.五：ptszPluginDesc
+ 参数.六：ptszPluginDesc
   In/Out：Out
   类型：字符指针
   可空：N
@@ -503,7 +542,7 @@ extern "C" bool PluginExtension_Loader_Get(LPCXSTR lpszMethodName, XCHAR* ptszPl
   意思：是否成功
 备注：
 *********************************************************************/
-extern "C" bool PluginExtension_Loader_GetForModule(LPCXSTR lpszModuleName, XCHAR* ptszPluginName = NULL, XCHAR* ptszPluginVersion = NULL, XCHAR* ptszPluginAuthor = NULL, XCHAR* ptszPluginDesc = NULL);
+extern "C" bool PluginExtension_Loader_GetForModule(LPCXSTR lpszModuleName, XCHAR* ptszPluginFile = NULL, XCHAR* ptszPluginName = NULL, XCHAR* ptszPluginVersion = NULL, XCHAR* ptszPluginAuthor = NULL, XCHAR* ptszPluginDesc = NULL);
 /********************************************************************
 函数名称：PluginExtension_Loader_Exec
 函数功能：执行一次插件

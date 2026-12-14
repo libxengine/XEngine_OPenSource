@@ -392,22 +392,27 @@ bool CPluginExtension_LibCore::PluginExtension_LibCore_Exec3(XNETHANDLE xhModule
   类型：句柄
   可空：N
   意思：要操作的模块句柄
- 参数.二：ptszPluginName
+ 参数.二：ptszPluginFile
+  In/Out：Out
+  类型：字符指针
+  可空：N
+  意思：模块文件路径
+ 参数.三：ptszPluginName
   In/Out：Out
   类型：字符指针
   可空：N
   意思：处理名称
- 参数.三：ptszPluginVersion
+ 参数.四：ptszPluginVersion
   In/Out：Out
   类型：字符指针
   可空：N
   意思：版本号.使用x.x.x.x 格式
- 参数.四：ptszPluginAuthor
+ 参数.五：ptszPluginAuthor
   In/Out：Out
   类型：字符指针
   可空：N
   意思：作者
- 参数.五：ptszPluginDesc
+ 参数.六：ptszPluginDesc
   In/Out：Out
   类型：字符指针
   可空：N
@@ -417,7 +422,7 @@ bool CPluginExtension_LibCore::PluginExtension_LibCore_Exec3(XNETHANDLE xhModule
   意思：是否成功
 备注：
 *********************************************************************/
-bool CPluginExtension_LibCore::PluginExtension_LibCore_Get(XNETHANDLE xhModule, XCHAR* ptszPluginName, XCHAR* ptszPluginVersion, XCHAR* ptszPluginAuthor, XCHAR* ptszPluginDesc)
+bool CPluginExtension_LibCore::PluginExtension_LibCore_Get(XNETHANDLE xhModule, XCHAR* ptszPluginFile, XCHAR* ptszPluginName, XCHAR* ptszPluginVersion, XCHAR* ptszPluginAuthor, XCHAR* ptszPluginDesc)
 {
 	PluginExtension_IsErrorOccur = false;
 
@@ -431,10 +436,26 @@ bool CPluginExtension_LibCore::PluginExtension_LibCore_Get(XNETHANDLE xhModule, 
 		st_csStl.unlock_shared();
 		return false;
 	}
-	_tcsxcpy(ptszPluginName, stl_MapIterator->second.tszModuleName);
-	_tcsxcpy(ptszPluginVersion, stl_MapIterator->second.tszModuleVer);
-	_tcsxcpy(ptszPluginAuthor, stl_MapIterator->second.tszModuleAuthor);
-	_tcsxcpy(ptszPluginDesc, stl_MapIterator->second.tszModuleDesc);
+	if (NULL != ptszPluginFile)
+	{
+		_tcsxcpy(ptszPluginFile, stl_MapIterator->second.tszModuleFile);
+	}
+    if (NULL != ptszPluginName)
+    {
+        _tcsxcpy(ptszPluginName, stl_MapIterator->second.tszModuleName);
+    }
+    if (NULL != ptszPluginVersion)
+    {
+        _tcsxcpy(ptszPluginVersion, stl_MapIterator->second.tszModuleVer);
+    }
+    if (NULL != ptszPluginAuthor)
+    {
+        _tcsxcpy(ptszPluginAuthor, stl_MapIterator->second.tszModuleAuthor);
+    }
+    if (NULL != ptszPluginDesc)
+    {
+        _tcsxcpy(ptszPluginDesc, stl_MapIterator->second.tszModuleDesc);
+    }   
 	st_csStl.unlock_shared();
 
 	return true;

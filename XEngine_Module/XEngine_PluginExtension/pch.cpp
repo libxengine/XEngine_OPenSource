@@ -61,9 +61,9 @@ extern "C" bool PluginExtension_LibCore_Exec3(XNETHANDLE xhModule, XHANDLE phBuf
 {
 	return m_PluginLib.PluginExtension_LibCore_Exec3(xhModule, phBuffer, ppphBuffer, pInt_ListCount);
 }
-extern "C" bool PluginExtension_LibCore_Get(XNETHANDLE xhModule, XCHAR* ptszPluginName, XCHAR* ptszPluginVersion, XCHAR* ptszPluginAuthor, XCHAR* ptszPluginDesc)
+extern "C" bool PluginExtension_LibCore_Get(XNETHANDLE xhModule, XCHAR* ptszPluginFile, XCHAR* ptszPluginName, XCHAR* ptszPluginVersion, XCHAR* ptszPluginAuthor, XCHAR* ptszPluginDesc)
 {
-	return m_PluginLib.PluginExtension_LibCore_Get(xhModule, ptszPluginName, ptszPluginVersion, ptszPluginAuthor, ptszPluginDesc);
+	return m_PluginLib.PluginExtension_LibCore_Get(xhModule, ptszPluginFile, ptszPluginName, ptszPluginVersion, ptszPluginAuthor, ptszPluginDesc);
 }
 extern "C" bool PluginExtension_LibCore_Destroy()
 {
@@ -104,9 +104,9 @@ extern "C" bool PluginExtension_LuaCore_Exec3(XNETHANDLE xhModule, XHANDLE phBuf
 {
 	return m_PluginLua.PluginExtension_LuaCore_Exec3(xhModule, phBuffer, ppphBuffer, pInt_ListCount);
 }
-extern "C" bool PluginExtension_LuaCore_Get(XNETHANDLE xhModule, XCHAR* ptszPluginName, XCHAR* ptszPluginVersion, XCHAR* ptszPluginAuthor, XCHAR* ptszPluginDesc)
+extern "C" bool PluginExtension_LuaCore_Get(XNETHANDLE xhModule, XCHAR* ptszPluginFile, XCHAR* ptszPluginName, XCHAR* ptszPluginVersion, XCHAR* ptszPluginAuthor, XCHAR* ptszPluginDesc)
 {
-	return m_PluginLua.PluginExtension_LuaCore_Get(xhModule, ptszPluginName, ptszPluginVersion, ptszPluginAuthor, ptszPluginDesc);
+	return m_PluginLua.PluginExtension_LuaCore_Get(xhModule, ptszPluginFile, ptszPluginName, ptszPluginVersion, ptszPluginAuthor, ptszPluginDesc);
 }
 extern "C" bool PluginExtension_LuaCore_Destroy()
 {
@@ -127,17 +127,21 @@ extern "C" bool PluginExtension_Loader_Find(LPCXSTR lpszMethodName, int* pInt_Ty
 {
 	return m_PluginLoader.PluginExtension_Loader_Find(lpszMethodName, pInt_Type);
 }
+extern "C" bool PluginExtension_Loader_List(XCHAR*** pppszListStr, int* pInt_ListCount)
+{
+	return m_PluginLoader.PluginExtension_Loader_List(pppszListStr, pInt_ListCount);
+}
 extern "C" int PluginExtension_Loader_RegisterType(LPCXSTR lpszMethodName)
 {
 	return m_PluginLoader.PluginExtension_Loader_RegisterType(lpszMethodName);
 }
-extern "C" bool PluginExtension_Loader_Get(LPCXSTR lpszMethodName, XCHAR* ptszPluginName, XCHAR* ptszPluginVersion, XCHAR* ptszPluginAuthor, XCHAR* ptszPluginDesc)
+extern "C" bool PluginExtension_Loader_Get(LPCXSTR lpszMethodName, XCHAR* ptszPluginFile, XCHAR* ptszPluginName, XCHAR* ptszPluginVersion, XCHAR* ptszPluginAuthor, XCHAR* ptszPluginDesc)
 {
-	return m_PluginLoader.PluginExtension_Loader_Get(lpszMethodName, ptszPluginName, ptszPluginVersion, ptszPluginAuthor, ptszPluginDesc);
+	return m_PluginLoader.PluginExtension_Loader_Get(lpszMethodName, ptszPluginFile, ptszPluginName, ptszPluginVersion, ptszPluginAuthor, ptszPluginDesc);
 }
-extern "C" bool PluginExtension_Loader_GetForModule(LPCXSTR lpszModuleName, XCHAR* ptszPluginName, XCHAR* ptszPluginVersion, XCHAR* ptszPluginAuthor, XCHAR* ptszPluginDesc)
+extern "C" bool PluginExtension_Loader_GetForModule(LPCXSTR lpszModuleName, XCHAR* ptszPluginFile, XCHAR* ptszPluginName, XCHAR* ptszPluginVersion, XCHAR* ptszPluginAuthor, XCHAR* ptszPluginDesc)
 {
-	return m_PluginLoader.PluginExtension_Loader_GetForModule(lpszModuleName, ptszPluginName, ptszPluginVersion, ptszPluginAuthor, ptszPluginDesc);
+	return m_PluginLoader.PluginExtension_Loader_GetForModule(lpszModuleName, ptszPluginFile, ptszPluginName, ptszPluginVersion, ptszPluginAuthor, ptszPluginDesc);
 }
 extern "C" bool PluginExtension_Loader_Exec(LPCXSTR lpszMethodName, XCHAR* ptszMsgBuffer, int* pInt_MsgLen, LPCXSTR lpszMsgBufer, int nMsgLen, XCHAR*** pppInputParameters, int nInputPCount, XCHAR*** pppOutputParameters, int* pInt_OutputPCount)
 {

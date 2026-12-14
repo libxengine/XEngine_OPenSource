@@ -89,7 +89,7 @@ bool CPluginExtension_Loader::PluginExtension_Loader_Insert(LPCXSTR lpszModuleNa
 			stl_MapLoader.erase(stl_Result.first);
 			return false;
 		}
-		PluginExtension_LibCore_Get(stl_Result.first->second.xhToken, stl_Result.first->second.tszModuleName, stl_Result.first->second.tszModuleVer, stl_Result.first->second.tszModuleAuthor, stl_Result.first->second.tszModuleDesc);
+		PluginExtension_LibCore_Get(stl_Result.first->second.xhToken, stl_Result.first->second.tszModuleFile, stl_Result.first->second.tszModuleName, stl_Result.first->second.tszModuleVer, stl_Result.first->second.tszModuleAuthor, stl_Result.first->second.tszModuleDesc);
 	}
 	else
 	{
@@ -98,7 +98,7 @@ bool CPluginExtension_Loader::PluginExtension_Loader_Insert(LPCXSTR lpszModuleNa
 			stl_MapLoader.erase(stl_Result.first);
 			return false;
 		}
-		PluginExtension_LuaCore_Get(stl_Result.first->second.xhToken, stl_Result.first->second.tszModuleName, stl_Result.first->second.tszModuleVer, stl_Result.first->second.tszModuleAuthor, stl_Result.first->second.tszModuleDesc);
+		PluginExtension_LuaCore_Get(stl_Result.first->second.xhToken, stl_Result.first->second.tszModuleFile, stl_Result.first->second.tszModuleName, stl_Result.first->second.tszModuleVer, stl_Result.first->second.tszModuleAuthor, stl_Result.first->second.tszModuleDesc);
 	}
     return true;
 }
@@ -200,6 +200,46 @@ bool CPluginExtension_Loader::PluginExtension_Loader_Find(LPCXSTR lpszMethodName
 	return true;
 }
 /********************************************************************
+函数名称：PluginExtension_Loader_List
+函数功能：获取插件列表
+ 参数.一：pppszListStr
+  In/Out：Out
+  类型：三级指针
+  可空：N
+  意思：输出插件列表
+ 参数.二：pInt_ListCount
+  In/Out：Out
+  类型：整数型指针
+  可空：N
+  意思：输出列表个数
+返回值
+  类型：逻辑型
+  意思：是否成功
+备注：
+*********************************************************************/
+bool CPluginExtension_Loader::PluginExtension_Loader_List(XCHAR*** pppszListStr, int* pInt_ListCount)
+{
+	PluginExtension_IsErrorOccur = false;
+
+	if (NULL == pppszListStr || NULL == pInt_ListCount)
+	{
+		PluginExtension_IsErrorOccur = true;
+		PluginExtension_dwErrorCode = ERROR_XENGINE_THIRDPART_PLUGIN_PARAMENT;
+		return false;
+	}
+	std::shared_lock<std::shared_mutex> stl_Lock(st_Locker);
+
+	*pInt_ListCount = stl_MapLoader.size();
+	BaseLib_Memory_Malloc((XPPPMEM)pppszListStr, stl_MapLoader.size(), XPATH_MID);
+
+	int i = 0;
+	for (auto stl_MapIterator = stl_MapLoader.begin(); stl_MapIterator != stl_MapLoader.end(); stl_MapIterator++, i++)
+	{
+		_tcsxcpy((*pppszListStr)[i], stl_MapIterator->second.tszModuleFile);
+	}
+	return true;
+}
+/********************************************************************
 函数名称：PluginExtension_Loader_RegisterType
 函数功能：获取注册插件类型
  参数.一：lpszMethodName
@@ -251,22 +291,27 @@ int CPluginExtension_Loader::PluginExtension_Loader_RegisterType(LPCXSTR lpszMet
   类型：常量字符指针
   可空：N
   意思：要操作的模块句柄
- 参数.二：ptszPluginName
+ 参数.二：ptszPluginFile
+  In/Out：Out
+  类型：字符指针
+  可空：N
+  意思：模块文件路径
+ 参数.三：ptszPluginName
   In/Out：Out
   类型：字符指针
   可空：N
   意思：处理名称
- 参数.三：ptszPluginVersion
+ 参数.四：ptszPluginVersion
   In/Out：Out
   类型：字符指针
   可空：N
   意思：版本号.使用x.x.x.x 格式
- 参数.四：ptszPluginAuthor
+ 参数.五：ptszPluginAuthor
   In/Out：Out
   类型：字符指针
   可空：N
   意思：作者
- 参数.五：ptszPluginDesc
+ 参数.六：ptszPluginDesc
   In/Out：Out
   类型：字符指针
   可空：N
@@ -276,25 +321,23 @@ int CPluginExtension_Loader::PluginExtension_Loader_RegisterType(LPCXSTR lpszMet
   意思：是否成功
 备注：
 *********************************************************************/
-bool CPluginExtension_Loader::PluginExtension_Loader_Get(LPCXSTR lpszMethodName, XCHAR* ptszPluginName /* = NULL */, XCHAR* ptszPluginVersion /* = NULL */, XCHAR* ptszPluginAuthor /* = NULL */, XCHAR* ptszPluginDesc /* = NULL */)
+bool CPluginExtension_Loader::PluginExtension_Loader_Get(LPCXSTR lpszMethodName, XCHAR* ptszPluginFile /* = NULL */, XCHAR* ptszPluginName /* = NULL */, XCHAR* ptszPluginVersion /* = NULL */, XCHAR* ptszPluginAuthor /* = NULL */, XCHAR* ptszPluginDesc /* = NULL */)
 {
 	PluginExtension_IsErrorOccur = false;
 
-	if (NULL == ptszPluginName || NULL == ptszPluginVersion || NULL == ptszPluginAuthor || NULL == ptszPluginDesc)
-	{
-		PluginExtension_IsErrorOccur = true;
-		PluginExtension_dwErrorCode = ERROR_XENGINE_THIRDPART_PLUGIN_PARAMENT;
-		return false;
-	}
 	bool bFound = false;
 	std::shared_lock<std::shared_mutex> stl_Lock(st_Locker);
 	for (auto stl_MapIterator = stl_MapLoader.begin(); stl_MapIterator != stl_MapLoader.end(); stl_MapIterator++)
 	{
 		if (0 == _tcsxnicmp(lpszMethodName, stl_MapIterator->second.tszModuleName, _tcsxlen(stl_MapIterator->second.tszModuleName)))
 		{
+			if (NULL != ptszPluginFile)
+			{
+				_tcsxcpy(ptszPluginFile, stl_MapIterator->second.tszModuleFile);
+			}
 			if (NULL != ptszPluginName)
 			{
-				_tcsxcpy(ptszPluginName, stl_MapIterator->second.tszModuleFile);
+				_tcsxcpy(ptszPluginName, stl_MapIterator->second.tszModuleName);
 			}
 			if (NULL != ptszPluginVersion)
 			{
@@ -329,22 +372,27 @@ bool CPluginExtension_Loader::PluginExtension_Loader_Get(LPCXSTR lpszMethodName,
   类型：常量字符指针
   可空：N
   意思：要操作的模块名称
- 参数.二：ptszPluginName
+ 参数.二：ptszPluginFile
+  In/Out：Out
+  类型：字符指针
+  可空：N
+  意思：模块文件路径
+ 参数.三：ptszPluginName
   In/Out：Out
   类型：字符指针
   可空：N
   意思：处理名称
- 参数.三：ptszPluginVersion
+ 参数.四：ptszPluginVersion
   In/Out：Out
   类型：字符指针
   可空：N
   意思：版本号.使用x.x.x.x 格式
- 参数.四：ptszPluginAuthor
+ 参数.五：ptszPluginAuthor
   In/Out：Out
   类型：字符指针
   可空：N
   意思：作者
- 参数.五：ptszPluginDesc
+ 参数.六：ptszPluginDesc
   In/Out：Out
   类型：字符指针
   可空：N
@@ -354,7 +402,7 @@ bool CPluginExtension_Loader::PluginExtension_Loader_Get(LPCXSTR lpszMethodName,
   意思：是否成功
 备注：
 *********************************************************************/
-bool CPluginExtension_Loader::PluginExtension_Loader_GetForModule(LPCXSTR lpszModuleName, XCHAR* ptszPluginName /* = NULL */, XCHAR* ptszPluginVersion /* = NULL */, XCHAR* ptszPluginAuthor /* = NULL */, XCHAR* ptszPluginDesc /* = NULL */)
+bool CPluginExtension_Loader::PluginExtension_Loader_GetForModule(LPCXSTR lpszModuleName, XCHAR* ptszPluginFile /* = NULL */, XCHAR* ptszPluginName /* = NULL */, XCHAR* ptszPluginVersion /* = NULL */, XCHAR* ptszPluginAuthor /* = NULL */, XCHAR* ptszPluginDesc /* = NULL */)
 {
 	PluginExtension_IsErrorOccur = false;
 
@@ -366,6 +414,10 @@ bool CPluginExtension_Loader::PluginExtension_Loader_GetForModule(LPCXSTR lpszMo
 		PluginExtension_dwErrorCode = ERROR_XENGINE_THIRDPART_PLUGIN_NOTFOUND;
 		st_Locker.unlock_shared();
 		return false;
+	}
+	if (NULL != ptszPluginFile)
+	{
+		_tcsxcpy(ptszPluginFile, stl_MapIterator->second.tszModuleFile);
 	}
 	if (NULL != ptszPluginName)
 	{

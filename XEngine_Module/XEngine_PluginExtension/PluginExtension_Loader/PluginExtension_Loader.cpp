@@ -74,7 +74,7 @@ bool CPluginExtension_Loader::PluginExtension_Loader_Insert(LPCXSTR lpszModuleNa
     _tcsxcpy(st_PluginLoader.tszModuleFile, lpszModuleName);
 
 	std::shared_lock<std::shared_mutex> stl_Lock(st_Locker);
-	auto stl_Result = stl_MapLoader.insert(make_pair(st_PluginLoader.tszModuleName, st_PluginLoader));
+	auto stl_Result = stl_MapLoader.insert(make_pair(st_PluginLoader.tszModuleFile, st_PluginLoader));
 	if (!stl_Result.second)
 	{
 		PluginExtension_IsErrorOccur = true;
@@ -84,21 +84,21 @@ bool CPluginExtension_Loader::PluginExtension_Loader_Insert(LPCXSTR lpszModuleNa
 
 	if (0 == nType)
 	{
-		if (!PluginExtension_LibCore_Insert(&st_PluginLoader.xhToken, lpszModuleName, pSt_PluginParameter))
+		if (!PluginExtension_LibCore_Insert(&stl_Result.first->second.xhToken, lpszModuleName, pSt_PluginParameter))
 		{
 			stl_MapLoader.erase(stl_Result.first);
 			return false;
 		}
-		PluginExtension_LibCore_Get(st_PluginLoader.xhToken, st_PluginLoader.tszModuleName, st_PluginLoader.tszModuleVer, st_PluginLoader.tszModuleAuthor, st_PluginLoader.tszModuleDesc);
+		PluginExtension_LibCore_Get(stl_Result.first->second.xhToken, stl_Result.first->second.tszModuleName, stl_Result.first->second.tszModuleVer, stl_Result.first->second.tszModuleAuthor, stl_Result.first->second.tszModuleDesc);
 	}
 	else
 	{
-		if (!PluginExtension_LuaCore_Insert(&st_PluginLoader.xhToken, lpszModuleName, pSt_PluginParameter))
+		if (!PluginExtension_LuaCore_Insert(&stl_Result.first->second.xhToken, lpszModuleName, pSt_PluginParameter))
 		{
 			stl_MapLoader.erase(stl_Result.first);
 			return false;
 		}
-		PluginExtension_LuaCore_Get(st_PluginLoader.xhToken, st_PluginLoader.tszModuleName, st_PluginLoader.tszModuleVer, st_PluginLoader.tszModuleAuthor, st_PluginLoader.tszModuleDesc);
+		PluginExtension_LuaCore_Get(stl_Result.first->second.xhToken, stl_Result.first->second.tszModuleName, stl_Result.first->second.tszModuleVer, stl_Result.first->second.tszModuleAuthor, stl_Result.first->second.tszModuleDesc);
 	}
     return true;
 }
@@ -286,32 +286,39 @@ bool CPluginExtension_Loader::PluginExtension_Loader_Get(LPCXSTR lpszMethodName,
 		PluginExtension_dwErrorCode = ERROR_XENGINE_THIRDPART_PLUGIN_PARAMENT;
 		return false;
 	}
-	st_Locker.lock_shared();
-	unordered_map<string, PLUGINCORE_LOADER>::const_iterator stl_MapIterator = stl_MapLoader.find(lpszMethodName);
-	if (stl_MapIterator == stl_MapLoader.end())
+	bool bFound = false;
+	std::shared_lock<std::shared_mutex> stl_Lock(st_Locker);
+	for (auto stl_MapIterator = stl_MapLoader.begin(); stl_MapIterator != stl_MapLoader.end(); stl_MapIterator++)
+	{
+		if (0 == _tcsxnicmp(lpszMethodName, stl_MapIterator->second.tszModuleName, _tcsxlen(stl_MapIterator->second.tszModuleName)))
+		{
+			if (NULL != ptszPluginName)
+			{
+				_tcsxcpy(ptszPluginName, stl_MapIterator->second.tszModuleFile);
+			}
+			if (NULL != ptszPluginVersion)
+			{
+				_tcsxcpy(ptszPluginVersion, stl_MapIterator->second.tszModuleVer);
+			}
+			if (NULL != ptszPluginAuthor)
+			{
+				_tcsxcpy(ptszPluginAuthor, stl_MapIterator->second.tszModuleAuthor);
+			}
+			if (NULL != ptszPluginDesc)
+			{
+				_tcsxcpy(ptszPluginDesc, stl_MapIterator->second.tszModuleDesc);
+			}
+			bFound = true;
+			break;
+		}
+	}
+
+	if (!bFound)
 	{
 		PluginExtension_IsErrorOccur = true;
 		PluginExtension_dwErrorCode = ERROR_XENGINE_THIRDPART_PLUGIN_NOTFOUND;
-		st_Locker.unlock_shared();
 		return false;
 	}
-	if (NULL != ptszPluginName)
-	{
-		_tcsxcpy(ptszPluginName, stl_MapIterator->second.tszModuleName);
-	}
-	if (NULL != ptszPluginVersion)
-	{
-		_tcsxcpy(ptszPluginVersion, stl_MapIterator->second.tszModuleVer);
-	}
-	if (NULL != ptszPluginAuthor)
-	{
-		_tcsxcpy(ptszPluginAuthor, stl_MapIterator->second.tszModuleAuthor);
-	}
-	if (NULL != ptszPluginDesc)
-	{
-		_tcsxcpy(ptszPluginDesc, stl_MapIterator->second.tszModuleDesc);
-	}
-	st_Locker.unlock_shared();
 	return true;
 }
 /********************************************************************
@@ -351,39 +358,30 @@ bool CPluginExtension_Loader::PluginExtension_Loader_GetForModule(LPCXSTR lpszMo
 {
 	PluginExtension_IsErrorOccur = false;
 
-	bool bFound = false;
-	st_Locker.lock_shared();
-	for (auto stl_MapIterator = stl_MapLoader.begin(); stl_MapIterator != stl_MapLoader.end(); stl_MapIterator++)
-	{
-		if (0 == _tcsxnicmp(lpszModuleName, stl_MapIterator->second.tszModuleFile, _tcsxlen(stl_MapIterator->second.tszModuleFile)))
-		{
-			if (NULL != ptszPluginName)
-			{
-				_tcsxcpy(ptszPluginName, stl_MapIterator->second.tszModuleName);
-			}
-			if (NULL != ptszPluginVersion)
-			{
-				_tcsxcpy(ptszPluginVersion, stl_MapIterator->second.tszModuleVer);
-			}
-			if (NULL != ptszPluginAuthor)
-			{
-				_tcsxcpy(ptszPluginAuthor, stl_MapIterator->second.tszModuleAuthor);
-			}
-			if (NULL != ptszPluginDesc)
-			{
-				_tcsxcpy(ptszPluginDesc, stl_MapIterator->second.tszModuleDesc);
-			}
-			bFound = true;
-			break;
-		}
-	}
-	st_Locker.unlock_shared();
-
-	if (!bFound)
+	std::shared_lock<std::shared_mutex> stl_Lock(st_Locker);
+	unordered_map<string, PLUGINCORE_LOADER>::const_iterator stl_MapIterator = stl_MapLoader.find(lpszModuleName);
+	if (stl_MapIterator == stl_MapLoader.end())
 	{
 		PluginExtension_IsErrorOccur = true;
 		PluginExtension_dwErrorCode = ERROR_XENGINE_THIRDPART_PLUGIN_NOTFOUND;
+		st_Locker.unlock_shared();
 		return false;
+	}
+	if (NULL != ptszPluginName)
+	{
+		_tcsxcpy(ptszPluginName, stl_MapIterator->second.tszModuleName);
+	}
+	if (NULL != ptszPluginVersion)
+	{
+		_tcsxcpy(ptszPluginVersion, stl_MapIterator->second.tszModuleVer);
+	}
+	if (NULL != ptszPluginAuthor)
+	{
+		_tcsxcpy(ptszPluginAuthor, stl_MapIterator->second.tszModuleAuthor);
+	}
+	if (NULL != ptszPluginDesc)
+	{
+		_tcsxcpy(ptszPluginDesc, stl_MapIterator->second.tszModuleDesc);
 	}
 	return true;
 }

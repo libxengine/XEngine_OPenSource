@@ -135,13 +135,13 @@ extern "C" int PluginExtension_Loader_RegisterType(LPCXSTR lpszMethodName)
 {
 	return m_PluginLoader.PluginExtension_Loader_RegisterType(lpszMethodName);
 }
-extern "C" bool PluginExtension_Loader_Get(LPCXSTR lpszMethodName, XCHAR* ptszPluginFile, XCHAR* ptszPluginName, XCHAR* ptszPluginVersion, XCHAR* ptszPluginAuthor, XCHAR* ptszPluginDesc)
+extern "C" bool PluginExtension_Loader_Get(LPCXSTR lpszModuleFile, XCHAR* ptszPluginFile, XCHAR* ptszPluginName, XCHAR* ptszPluginVersion, XCHAR* ptszPluginAuthor, XCHAR* ptszPluginDesc)
 {
-	return m_PluginLoader.PluginExtension_Loader_Get(lpszMethodName, ptszPluginFile, ptszPluginName, ptszPluginVersion, ptszPluginAuthor, ptszPluginDesc);
+	return m_PluginLoader.PluginExtension_Loader_Get(lpszModuleFile, ptszPluginFile, ptszPluginName, ptszPluginVersion, ptszPluginAuthor, ptszPluginDesc);
 }
-extern "C" bool PluginExtension_Loader_GetForModule(LPCXSTR lpszModuleName, XCHAR* ptszPluginFile, XCHAR* ptszPluginName, XCHAR* ptszPluginVersion, XCHAR* ptszPluginAuthor, XCHAR* ptszPluginDesc)
+extern "C" bool PluginExtension_Loader_GetForModule(LPCXSTR lpszMethodName, XCHAR* ptszPluginFile, XCHAR* ptszPluginName, XCHAR* ptszPluginVersion, XCHAR* ptszPluginAuthor, XCHAR* ptszPluginDesc)
 {
-	return m_PluginLoader.PluginExtension_Loader_GetForModule(lpszModuleName, ptszPluginFile, ptszPluginName, ptszPluginVersion, ptszPluginAuthor, ptszPluginDesc);
+	return m_PluginLoader.PluginExtension_Loader_GetForModule(lpszMethodName, ptszPluginFile, ptszPluginName, ptszPluginVersion, ptszPluginAuthor, ptszPluginDesc);
 }
 extern "C" bool PluginExtension_Loader_Exec(LPCXSTR lpszMethodName, XCHAR* ptszMsgBuffer, int* pInt_MsgLen, LPCXSTR lpszMsgBufer, int nMsgLen, XCHAR*** pppInputParameters, int nInputPCount, XCHAR*** pppOutputParameters, int* pInt_OutputPCount)
 {

@@ -12,9 +12,11 @@
 //    History:
 *********************************************************************/
 CPluginExtension_LuaCore::CPluginExtension_LuaCore()
-{}
+{
+}
 CPluginExtension_LuaCore::~CPluginExtension_LuaCore()
-{}
+{
+}
 //////////////////////////////////////////////////////////////////////////
 //                       公有函数
 //////////////////////////////////////////////////////////////////////////
@@ -146,6 +148,10 @@ bool CPluginExtension_LuaCore::PluginExtension_LuaCore_Insert(XNETHANDLE* pxhMod
 	BaseLib_Handle_Create(pxhModule);
 	stl_MapFrameWork.insert(make_pair(*pxhModule, st_LuaCore));
 	st_csStl.unlock();
+#else
+	PluginExtension_IsErrorOccur = true;
+	PluginExtension_dwErrorCode = ERROR_XENGINE_THIRDPART_PLUGIN_NOTSUPPORT;
+	return false;
 #endif
 	return true;
 }
